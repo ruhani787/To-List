@@ -50,27 +50,33 @@ document.addEventListener("DOMContentLoaded", () => {
 
     input.value = "";
     select.value = "";
+    applyTaskFilter();
   });
 
-  // ✅ Filter logic for selectDisplay
-  if (selectDisplay) {
-    selectDisplay.addEventListener("change", () => {
-      const filterValue = selectDisplay.value;
-      const allTasks = document.querySelectorAll(".task-line");
+  // Apply the selected filter whenever tasks or checkbox states change.
+  const applyTaskFilter = () => {
+    if (!selectDisplay) return;
 
-      allTasks.forEach(task => {
-        const checkbox = task.querySelector(".task-checkbox");
+    const filterValue = selectDisplay.value;
+    document.querySelectorAll(".task-line").forEach(task => {
+      const checkbox = task.querySelector(".task-checkbox");
+      const shouldShow =
+        filterValue === "all" ||
+        (filterValue === "completed" && checkbox.checked) ||
+        (filterValue === "uncompleted" && !checkbox.checked);
 
-        if (filterValue === "all") {
-          task.style.display = "flex";
-        } else if (filterValue === "completed" && checkbox.checked) {
-          task.style.display = "flex";
-        } else if (filterValue === "uncompleted" && !checkbox.checked) {
-          task.style.display = "flex";
-        } else {
-          task.style.display = "none";
-        }
-      });
+      task.style.display = shouldShow ? "flex" : "none";
     });
+  };
+
+  if (selectDisplay) {
+    selectDisplay.addEventListener("change", applyTaskFilter);
   }
+
+  // Checkbox changes bubble up to document, so the current filter refreshes immediately.
+  document.addEventListener("change", event => {
+    if (event.target.matches(".task-checkbox")) {
+      applyTaskFilter();
+    }
+  });
 });
